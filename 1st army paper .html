@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>राजमुद्रा अकॅडमी - आर्मी भरती २०२६ अपडेटेड टेस्ट</title>
+    <style>
+        :root { --primary: #e67e22; --secondary: #2980b9; --success: #27ae60; --danger: #e74c3c; --review: #8e44ad; --clear: #7f8c8d; }
+        body { font-family: 'Arial', sans-serif; background-color: #f4f7f6; margin: 0; padding: 10px; }
+        
+        /* लॉगिन विभाग */
+        #login-box { width: 100%; max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; border-top: 10px solid var(--primary); }
+        .input-field { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; outline: none; text-align: center; }
+        .login-btn { background: var(--primary); color: white; border: none; width: 100%; padding: 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 18px; }
+
+        /* टेस्ट लेआउट */
+        #test-ui { display: none; max-width: 1100px; margin: 70px auto 20px; gap: 20px; }
+        #timer-bar { position: fixed; top: 0; left: 0; width: 100%; background: #c0392b; color: white; text-align: center; padding: 12px; font-weight: bold; font-size: 22px; z-index: 1000; border-bottom: 3px solid white; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        
+        .main-wrapper { display: flex; flex-wrap: wrap; gap: 20px; width: 100%; }
+        .quiz-area { flex: 2; min-width: 320px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 8px solid var(--primary); }
+        .sidebar { flex: 0.8; min-width: 260px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); height: fit-content; position: sticky; top: 80px; }
+        
+        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
+        .dot { width: 35px; height: 35px; border: 1px solid #ccc; border-radius: 5px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; background: #f8f9fa; font-size: 12px; }
+        .dot.answered { background: var(--success) !important; color: white; border-color: var(--success); }
+        .dot.review { background: var(--review) !important; color: white; border-color: var(--review); }
+        .dot.current { border: 3px solid var(--secondary); background: #eaf4ff; }
+
+        .q-box { display: none; } .q-box.active { display: block; }
+        .q-text { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #2c3e50; line-height: 1.6; }
+        .options label { display: block; padding: 12px; background: #f9f9f9; border: 1px solid #ddd; margin-bottom: 10px; border-radius: 8px; cursor: pointer; }
+        
+        .nav-btns { display: flex; justify-content: space-between; gap: 5px; margin-top: 25px; border-top: 1px solid #eee; padding-top: 20px; flex-wrap: wrap; }
+        .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        
+        .lang-btn { background: #2c3e50; color: white; padding: 5px 15px; border-radius: 20px; border: 2px solid white; cursor: pointer; font-size: 14px; }
+        .contact-info { color: #d35400; font-weight: bold; margin-top: 10px; font-size: 14px; text-align: center; border: 1px dashed #e67e22; padding: 5px; border-radius: 5px; }
+        
+        /* निकाल लॉक स्क्रीन */
+        #result-screen, #review-screen { display: none; max-width: 600px; margin: 80px auto; background: white; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div id="timer-bar" style="display:none;">
+    <span>⏱️ <span id="timer-clock">60:00</span></span>
+    <button class="lang-btn" onclick="toggleLanguage()">🌐 <span id="current-lang-text">Hindi</span></button>
+</div>
+
+<div id="login-box">
+    <h1 style="color:var(--primary); margin:0;">🚩 राजमुद्रा अकॅडमी 🚩</h1>
+    <p><b>प्रा. शुभम निघुट सर (येवला)</b></p>
+    <div class="contact-info">📞 संपर्क: 7709156031</div>
+    <hr>
+    <div id="step-1">
+        <p style="margin-top:15px;">मोबाईल नंबर टाका:</p>
+        <input type="number" id="u_id" class="input-field" placeholder="तुमचा नंबर">
+        <button class="login-btn" onclick="checkUser()">पुढे जा</button>
+    </div>
+    <div id="step-2" style="display:none; margin-top:15px;">
+        <p style="color:var(--secondary);">तुमचे पूर्ण नाव टाका:</p>
+        <input type="text" id="new_name" class="input-field" placeholder="पूर्ण नाव">
+        <button class="login-btn" style="background:var(--success);" onclick="startQuiz()">पेपर सुरू करा</button>
+    </div>
+</div>
+
+<div id="test-ui">
+    <div class="main-wrapper">
+        <div class="quiz-area">
+            <h3 id="subject-head" style="color:var(--primary); margin:0; text-align:center;">Army Master Test 2026</h3>
+            <hr>
+            <div id="questions-container"></div>
+            <div class="nav-btns">
+                <button class="btn" style="background:#95a5a6; color:white;" onclick="changeQuestion(-1)">Back</button>
+                <button class="btn" style="background:var(--clear); color:white;" onclick="clearResponse()">Clear</button>
+                <button class="btn" style="background:var(--review); color:white;" onclick="markReview()">Review</button>
+                <button class="btn" style="background:var(--secondary); color:white;" onclick="changeQuestion(1)">Save & Next</button>
+            </div>
+            <div class="contact-info" style="margin-top:20px;">🚩 राजमुद्रा अकॅडमी | शुभम सर: 7709156031</div>
+        </div>
+        <div class="sidebar">
+            <h4 style="margin:0; text-align:center;">Question Palette</h4>
+            <div id="palette" class="palette-grid"></div>
+            <button class="btn" style="background:var(--success); color:white; width:100%; margin-top:20px; font-size:16px;" onclick="finishQuiz()">Final Submit</button>
+        </div>
+    </div>
+</div>
+
+<div id="result-screen">
+    <h2 style="color:var(--success);">✅ पेपर यशस्वीरीत्या जमा झाला!</h2>
+    <p>निकाल पाहण्यासाठी खालील बटणावर क्लिक करून मेसेज पाठवा.</p>
+    <button class="btn" style="background:#25D366; color:white; padding:18px; font-size:18px; width:100%;" onclick="sendWhatsApp()">📲 निकाल मिळवा (WhatsApp)</button>
+    
+    <div id="confirm-box" style="display:none; margin-top:20px; border:2px solid #ddd; padding:15px; background:#fff9f0; border-radius:10px;">
+        <p><b>तुम्ही मेसेज पाठवला आहे का?</b></p>
+        <button class="btn" style="background:var(--primary); color:white; width:auto; padding:10px 30px;" onclick="unlockResult()">हो, मेसेज पाठवला आहे</button>
+    </div>
+
+    <div id="unlocked-data" style="display:none; margin-top:20px; background:#eaf4ff; padding:20px; border-radius:10px; border:2px solid var(--secondary);">
+        <h3>तुमचा स्कोर: <span id="final-score" style="color:var(--secondary); font-size:40px;"></span></h3>
+        <button class="btn" style="background:var(--secondary); color:white; width:100%;" onclick="showReview()">विश्लेषण पहा (Review)</button>
+    </div>
+</div>
+
+<div id="review-screen">
+    <h2 style="text-align:center; color:var(--primary);">Review & Solutions</h2>
+    <div id="review-list" style="text-align:left;"></div>
+    <button class="btn" style="background:var(--secondary); color:white; width:100%;" onclick="location.reload()">लॉगआउट</button>
+</div>
+
+<script>
+    let currentLang = 'mr'; 
+    const db = {'7709156031': 'शुभम निघुट सर'};
+    
+    // ५० प्रश्नांचा डेटा (मराठी आणि हिंदी) - २०२६ अपडेटेडसह
+    const quizData = [
+        // GK Section
+        { mr: {q: "१. २०-व्या आशियाई क्रीडा स्पर्धा २०२६ (Asian Games) कोठे आयोजित केल्या जाणार आहेत?", a: ["दोहा", "नागोया (जपान)", "नवी दिल्ली", "बँकॉक"]}, hi: {q: "1. 20वें एशियाई खेलों (Asian Games 2026) का आयोजन कहाँ किया जाएगा?", a: ["दोहा", "नागोया (जापान)", "नई दिल्ली", "बैंकॉक"]}, c: 1 },
+        { mr: {q: "२. पश्चिम बंगालचे मुख्यमंत्री कोणत्या पक्षाचे नेते आहेत?", a: ["JDU", "NCP", "TMC", "RJD"]}, hi: {q: "2. पश्चिम बंगाल की मुख्यमंत्री किस पार्टी की नेता है?", a: ["JDU", "NCP", "TMC", "RJD"]}, c: 2 },
+        { mr: {q: "३. जामनगर ही भारतातील सर्वात मोठी रिफायनरी कोणत्या राज्यात आहे?", a: ["गुजरात", "महाराष्ट्र", "आसाम", "राजस्थान"]}, hi: {q: "3. जामनगर, भारत की सबसे बड़ी रिफाइनरी, किस राज्य में स्थित है?", a: ["गुजरात", "महाराष्ट्र", "असम", "राजस्थान"]}, c: 0 },
+        { mr: {q: "४. गौतम बुद्धांनी कोठे महापरिनिर्वाण प्राप्त केले?", a: ["सारनाथ", "लुंबिनी", "कुशीनगर", "गया"]}, hi: {q: "4. गौतम बुद्ध ने कहाँ महापरिनिर्वाण प्राप्त किया?", a: ["सारनाथ", "लुंबिनी", "कुशीनगर", "गया"]}, c: 2 },
+        { mr: {q: "५. भारतामध्ये 'राष्ट्रीय सेना दिवस' कधी साजरा केला जातो?", a: ["१५ जानेवारी", "१५ ऑगस्ट", "२६ जानेवारी", "१० मार्च"]}, hi: {q: "5. भारत में 'राष्ट्रीय सेना दिवस' कब मनाया जाता है?", a: ["15 जनवरी", "15 अगस्त", "26 जनवरी", "10 मार्च"]}, c: 0 },
+        { mr: {q: "६. २०११ च्या जनगणनेनुसार कोणत्या राज्याची लोकसंख्या सर्वाधिक आहे?", a: ["महाराष्ट्र", "बिहार", "उत्तर प्रदेश", "बंगाल"]}, hi: {q: "6. 2011 की जनगणना के अनुसार किस राज्य की जनसंख्या सबसे अधिक है?", a: ["महाराष्ट्र", "बिहार", "उत्तर प्रदेश", "बंगाल"]}, c: 2 },
+        { mr: {q: "७. हिंदी भाषेसाठी २०२५ चा 'साहित्य अकादमी' पुरस्कार कोणाला मिळाला?", a: ["संजीव कुमार", "अल्का सरावगी", "उदयन वाजपेयी", "मंगलेश डबराल"]}, hi: {q: "7. हिंदी भाषा के लिए वर्ष 2025 का साहित्य अकादमी पुरस्कार किसे दिया गया है?", a: ["संजीव कुमार", "अलका सरावगी", "उदयन वाजपेयी", "मंगलेश डबराल"]}, c: 2 },
+        { mr: {q: "८. १५ ऑगस्ट १९४७ रोजी तिरंगा पहिल्यांदा कोठे फडकवण्यात आला?", a: ["लाल किल्ला", "गेटवे ऑफ इंडिया", "संसद", "इंडिया गेट"]}, hi: {q: "8. 15 अगस्त 1947 को तिरंगा पहली बार कहाँ फहराया गया था?", a: ["लाल किला", "गेटवे ऑफ इंडिया", "संसद", "इंडिया गेट"]}, c: 0 },
+        { mr: {q: "९. सध्याचे भारत सरकारचे 'सहकार मंत्री' कोण आहेत?", a: ["अमित शाह", "राजनाथ सिंह", "नितीन गडकरी", "नड्डा"]}, hi: {q: "9. वर्तमान में भारत सरकार के 'सहकारिता मंत्री' कौन हैं?", a: ["अमित शाह", "राजनाथ सिंह", "नितिन गडकरी", "नड्डा"]}, c: 0 },
+        { mr: {q: "१०. संविधानातील कलम १२ ते ३५ कशाशी संबंधित आहेत?", a: ["नागरिकता", "मूलभूत अधिकार", "मूलभूत कर्तव्ये", "पंचायती राज"]}, hi: {q: "10. संविधान के अनुच्छेद 12 से 35 किससे संबंधित हैं?", a: ["नागरिकता", "मौलिक अधिकार", "मौलिक कर्तव्य", "पंचायती राज"]}, c: 1 },
+        { mr: {q: "११. कोलार गोल्ड फील्ड (KGF) कोणत्या राज्यात आहे?", a: ["कर्नाटक", "आंध्र प्रदेश", "केरळ", "तमिळनाडू"]}, hi: {q: "11. कोलार गोल्ड फील्ड (KGF) किस राज्य में स्थित है?", a: ["कर्नाटक", "आंध्र प्रदेश", "केरल", "तमिलनाडु"]}, c: 0 },
+        { mr: {q: "१२. COP 30 हवामान बदल परिषद कोणत्या देशात आयोजित केली जाणार आहे?", a: ["ब्राझील", "भारत", "रशिया", "जपान"]}, hi: {q: "12. COP 30 जलवायु परिवर्तन सम्मेलन किस देश में आयोजित किया जाएगा?", a: ["ब्राजील", "भारत", "रूस", "जापान"]}, c: 0 },
+        { mr: {q: "१३. २०२६ च्या सुरुवातीला झारखंडचे मुख्यमंत्री म्हणून कोण कार्यरत आहेत?", a: ["हेमंत सोरेन", "चंपई सोरेन", "शिबू सोरेन", "रघुवर दास"]}, hi: {q: "13. 2026 की शुरुआत में झारखंड के मुख्यमंत्री के रूप में कौन कार्यरत हैं?", a: ["हेमंत सोरेन", "चंपई सोरेन", "शिबू सोरेन", "रघुवर दास"]}, c: 0 },
+        { mr: {q: "१४. कच्छ रण उत्सव कोणत्या राज्यात साजरा होतो?", a: ["गुजरात", "राजस्थान", "पंजाब", "हरियाणा"]}, hi: {q: "14. कच्छ रण उत्सव किस राज्य में मनाया जाता है?", a: ["गुजरात", "राजस्थान", "पंजाब", "हरियाणा"]}, c: 0 },
+        { mr: {q: "१५. जगातील सर्वात मोठे लिखित संविधान कोणत्या देशाचे आहे?", a: ["भारत", "अमेरिका", "इंग्लंड", "रशिया"]}, hi: {q: "15. विश्व का सबसे बड़ा लिखित संविधान किस देश का है?", a: ["भारत", "अमेरिका", "इंग्लैंड", "रूस"]}, c: 0 },
+
+        // Science Section
+        { mr: {q: "१६. पेशीचा शोध कोणी लावला?", a: ["रॉबर्ट हुक", "रॉबर्ट ब्राउन", "डार्विन", "न्युटन"]}, hi: {q: "16. कोशिका की खोज किसने की?", a: ["रॉबर्ट हुक", "रॉबर्ट ब्राउन", "डार्विन", "न्यूटन"]}, c: 0 },
+        { mr: {q: "१७. मूत्रपिंडाचे (Kidney) सर्वात लहान कार्यात्मक एकक कोणते?", a: ["न्यूरॉन", "नेफ्रॉन", "अल्वियोली", "पेशी"]}, hi: {q: "17. गुर्दे की सबसे छोटी कार्यात्मक इकाई क्या है?", a: ["न्यूरॉन", "नेफ्रॉन", "अल्वियोली", "पेशी"]}, c: 1 },
+        { mr: {q: "१८. जीवनसत्त्व 'C' चे रासायनिक नाव काय आहे?", a: ["एस्कॉर्बिक ॲसिड", "रेटिनॉल", "थायमिन", "कॅल्सीफेरॉल"]}, hi: {q: "18. विटामिन 'C' का रासायनिक नाम क्या है?", a: ["एस्कॉर्बिक एसिड", "रेटिनॉल", "थायमिन", "कैल्सीफेरॉल"]}, c: 0 },
+        { mr: {q: "१९. DPT लस कोणत्या आजारासाठी दिली जाते?", a: ["घटसर्प, खोकला, टिटॅनस", "डेंग्यू, पोलिओ", "टायफॉइड", "कावीळ"]}, hi: {q: "19. DPT का टीका किस बीमारी के लिए दिया जाता है?", a: ["डिफ्थीरिया, काली खांसी, टिटनस", "डेंगू, पोलियो", "टाइफाइड", "पीलिया"]}, c: 0 },
+        { mr: {q: "२०. पानांचा हिरवा रंग कशामुळे असतो?", a: ["क्लोरोफिल", "हीमोग्लोबिन", "पाणी", "प्रकाशाचे परावर्तन"]}, hi: {q: "20. पत्तियों का हरा रंग किसके कारण होता है?", a: ["क्लोरोफिल", "हीमोग्लोबिन", "पानी", "प्रकाश का परावर्तन"]}, c: 0 },
+        { mr: {q: "२१. गतीचा कोणता नियम 'बल' (Force) स्पष्ट करतो?", a: ["दुसरा नियम", "पहिला नियम", "तिसरा नियम", "चौथा नियम"]}, hi: {q: "21. गति का कौन सा नियम 'बल' (Force) को परिभाषित करता है?", a: ["दूसरा नियम", "पहिला नियम", "तीसरा नियम", "चौथा नियम"]}, c: 0 },
+        { mr: {q: "२२. वाहनाचा वेग मोजण्यासाठी काय वापरतात?", a: ["स्पीडोमीटर", "ओडोमीटर", "बॅरोमीटर", "थर्मामीटर"]}, hi: {q: "22. वाहन की गति मापने के लिए क्या उपयोग किया जाता है?", a: ["स्पीडोमीटर", "ओडोमीटर", "बैरोमीटर", "थर्मामीटर"]}, c: 0 },
+        { mr: {q: "२३. ओहमचा नियम (Ohm's Law) कोणता?", a: ["V=IR", "P=VI", "F=MA", "E=MC2"]}, hi: {q: "23. ओम का नियम क्या है?", a: ["V=IR", "P=VI", "F=MA", "E=MC2"]}, c: 0 },
+        { mr: {q: "२४. फुलाच्या कोणत्या भागात अंडाशय असते?", a: ["स्त्रीकेसर", "परागकोष", "कुक्षी", "देठ"]}, hi: {q: "24. फूल के किस भाग में अंडाशय पाया जाता है?", a: ["स्त्रीकेसर (Pistil)", "परागकोष", "वर्तिकाग्र", "डंठल"]}, c: 0 },
+        { mr: {q: "२५. निकटदृष्टीता (Myopia) साठी कोणता लेन्स वापरतात?", a: ["अंतर्वक्र (Concave)", "बहिर्वक्र", "पॅराबोलिक", "साधा"]}, hi: {q: "25. निकट दृष्टिदोष (Myopia) के लिए कौन सा लेंस उपयोग किया जाता है?", a: ["अवतल (Concave)", "उत्तल", "परवलयाकार", "साधारण"]}, c: 0 },
+        { mr: {q: "२६. CaO चे रासायनिक नाव काय?", a: ["कॅल्शियम ऑक्साइड", "कॅल्शियम कार्बोनेट", "चुना", "जिप्सम"]}, hi: {q: "26. CaO का रासायनिक नाम क्या है?", a: ["कैल्शियम ऑक्साइड", "कैल्शियम कार्बोनेट", "चूना", "जिप्सम"]}, c: 0 },
+        { mr: {q: "२७. मेंडलीफची आवर्त सारणी कशावर आधारित आहे?", a: ["अणु वस्तुमान", "अणुांक", "त्रिज्या", "आकार"]}, hi: {q: "27. मेंडलीव की आवर्त सारणी किस पर आधारित है?", a: ["परमाणु द्रव्यमान", "परमाणु संख्या", "त्रिज्या", "आकार"]}, c: 0 },
+        { mr: {q: "२८. आवर्त सारणीतील सर्वात हलका धातू कोणता?", a: ["लिथियम", "हायड्रोजन", "हेलियम", "सोडियम"]}, hi: {q: "28. आवर्त सारणी की सबसे हल्की धातु कौन सी है?", a: ["लिथियम", "हाइड्रोजन", "हीलियम", "सोडियम"]}, c: 0 },
+        { mr: {q: "२९. मानवी लघवीचा सामान्य pH काय असतो?", a: ["६.० (४.५-८.०)", "७.०", "२.०", "९.०"]}, hi: {q: "29. मानव मूत्र का सामान्य pH क्या होता है?", a: ["6.0 (4.5-8.0)", "7.0", "2.0", "9.0"]}, c: 0 },
+        { mr: {q: "३०. २२ ओहमचे दोन रोध श्रेणीत जोडल्यास १२V बॅटरीमधून किती प्रवाह जाईल?", a: ["०.२७ एम्पीअर", "०.५४ एम्पीअर", "१.० एम्पीअर", "०.१८ एम्पीअर"]}, hi: {q: "30. 22 ओहम के दो प्रतिरोध श्रेणी में जोड़ने पर 12V बैटरी से कितना करंट बहेगा?", a: ["0.27 A", "0.54 A", "1.0 A", "0.18 A"]}, c: 0 },
+
+        // Maths Section
+        { mr: {q: "३१. ७० लिटर मिश्रणात ३०% पाणी आहे, तर दुधाचे प्रमाण किती?", a: ["४९ लिटर", "५० लिटर", "२१ लिटर", "६० लिटर"]}, hi: {q: "31. 70 लीटर मिश्रण में 30% पानी है, तो दूध की मात्रा क्या है?", a: ["49 लीटर", "50 लीटर", "21 लीटर", "60 लीटर"]}, c: 0 },
+        { mr: {q: "३२. कोणती संख्या १० ने पूर्ण विभाज्य आहे?", a: ["११०", "७५", "९९", "५५"]}, hi: {q: "32. कौन सी संख्या 10 से पूर्णतः विभाज्य है?", a: ["110", "75", "99", "55"]}, c: 0 },
+        { mr: {q: "३३. २७/१२१ चे सोपे रूप काय?", a: ["९/४० (साधारण)", "३/११", "१/४", "९/११"]}, hi: {q: "33. 27/121 का सरल रूप क्या है?", a: ["9/40 (लगभग)", "3/11", "1/4", "9/11"]}, c: 0 },
+        { mr: {q: "३४. एका संख्येची तिप्पट करून १ मिळवल्यास १० येते, ती संख्या कोणती?", a: ["३", "५", "९", "२"]}, hi: {q: "34. एक संख्या के तिगुने में 1 जोड़ने पर 10 आता है, वह संख्या क्या है?", a: ["3", "5", "9", "2"]}, c: 0 },
+        { mr: {q: "३५. जर x+1/x=4, तर x2+1/x2 = ?", a: ["१४", "१६", "१८", "१२"]}, hi: {q: "35. यदि x+1/x=4, तो x2+1/x2 क्या होगा?", a: ["14", "16", "18", "12"]}, c: 0 },
+        { mr: {q: "३६. ९६० ला विकून २०% नफा झाला, खरेदी किंमत किती?", a: ["८००", "७००", "८५०", "७५०"]}, hi: {q: "36. 960 में बेचने पर 20% लाभ हुआ, क्रय मूल्य क्या है?", a: ["800", "700", "850", "750"]}, c: 0 },
+        { mr: {q: "३७. आयताचे क्षेत्रफळ ८४, लांबी १२, तर रुंदी किती?", a: ["७ सेमी", "८ सेमी", "९ सेमी", "६ सेमी"]}, hi: {q: "37. आयत का क्षेत्रफल 84, लंबाई 12, तो चौड़ाई क्या है?", a: ["7 सेमी", "8 सेमी", "9 सेमी", "6 सेमी"]}, c: 0 },
+        { mr: {q: "३८. ४५, ५० आणि ९० चा म.सा.वि. (HCF) किती?", a: ["५", "१०", "१५", "९"]}, hi: {q: "38. 45, 50 और 90 का HCF क्या है?", a: ["5", "10", "15", "9"]}, c: 0 },
+        { mr: {q: "३९. ३ अंकी सर्वात लहान संख्या कोणती?", a: ["१००", "१०१", "११०", "९९९"]}, hi: {q: "39. 3 अंकों की सबसे छोटी संख्या क्या है?", a: ["100", "101", "110", "999"]}, c: 0 },
+        { mr: {q: "४०. ५ व्यक्तींना १० दिवस लागतात, तर एकाला किती लागतील?", a: ["५० दिवस", "२५ दिवस", "१५ दिवस", "२० दिवस"]}, hi: {q: "40. 5 व्यक्तियों को 10 दिन लगते हैं, तो एक व्यक्ति को कितने लगेंगे?", a: ["50 दिन", "25 दिन", "15 दिन", "20 दिन"]}, c: 0 },
+        { mr: {q: "४१. ११, ११, ११, ११ ची सरासरी किती?", a: ["११", "४४", "१", "१२१"]}, hi: {q: "41. 11, 11, 11, 11 का औसत क्या है?", a: ["11", "44", "1", "121"]}, c: 0 },
+        { mr: {q: "४२. A आणि B चे गुणोत्तर १:३ असून B=१५, तर A किती?", a: ["५", "१०", "३", "१५"]}, hi: {q: "42. A और B का अनुपात 1:3 है और B=15 है, तो A क्या है?", a: ["5", "10", "3", "15"]}, c: 0 },
+        { mr: {q: "४३. २५०० रुपयांचे ५% दराने ३ वर्षांचे साधे व्याज किती?", a: ["३७५", "५००", "१२५", "२५०"]}, hi: {q: "43. 2500 का 5% दर से 3 साल का साधारण ब्याज क्या है?", a: ["375", "500", "125", "250"]}, c: 0 },
+        { mr: {q: "४४. 5/7 - 3/7 + 1/14 = ?", a: ["५/१४", "१/७", "३/१४", "१/१४"]}, hi: {q: "44. 5/7 - 3/7 + 1/14 का मान क्या है?", a: ["5/14", "1/7", "3/14", "1/14"]}, c: 0 },
+        { mr: {q: "४५. २५०० चे १०% किती?", a: ["२५०", "५००", "२५", "१००"]}, hi: {q: "45. 2500 का 10% क्या है?", a: ["250", "500", "25", "100"]}, c: 0 },
+
+        // Reasoning Section
+        { mr: {q: "४६. ७, २१, ३५, ?, ६३", a: ["४९", "४२", "५०", "५६"]}, hi: {q: "46. 7, 21, 35, ?, 63", a: ["49", "42", "50", "56"]}, c: 0 },
+        { mr: {q: "४७. Z, X, U, Q, ?", a: ["L", "M", "N", "K"]}, hi: {q: "47. Z, X, U, Q, ?", a: ["L", "M", "N", "K"]}, c: 0 },
+        { mr: {q: "४८. मालिकेत किती '४' आहेत ज्यांच्या आधी '७' आणि नंतर '२' आहे?", a: ["२", "१", "०", "३"]}, hi: {q: "48. श्रृंखला में कितने '4' हैं जिनके तुरंत पहले '7' और तुरंत बाद '2' है?", a: ["2", "1", "0", "3"]}, c: 0 },
+        { mr: {q: "४९. शब्दकोशानुसार योग्य क्रम लावा: Famous, Fanatical, Farmhouse, Fancy, Father", a: ["1,4,2,3,5 (D)", "3,2,1,4,5", "1,2,4,3,5", "4,2,3,1,5"]}, hi: {q: "49. शब्दकोश के अनुसार सही क्रम क्या है: Famous, Fanatical, Farmhouse, Fancy, Father", a: ["1,4,2,3,5 (D)", "3,2,1,4,5", "1,2,4,3,5", "4,2,3,1,5"]}, c: 0 },
+        { mr: {q: "५०. २८ जणांच्या रांगेत राहुल शेवटून ५ वा असल्यास सुरुवातीपासून त्याचा क्रमांक किती?", a: ["२४ वा", "२३ वा", "२५ वा", "२२ वा"]}, hi: {q: "50. 28 लोगों की पंक्ति में राहुल अंत से 5वें स्थान पर है, तो शुरू से स्थान क्या है?", a: ["24 वाँ", "23 वाँ", "25 वाँ", "22 वाँ"]}, c: 0 }
+    ];
+
+    let currentIdx = 0, userAns = new Array(quizData.length).fill(null), timer, timeLeft = 60 * 60, loggedId = "", loggedName = "";
+    let isReviewed = new Array(quizData.length).fill(false);
+
+    function toggleLanguage() {
+        currentLang = (currentLang === 'mr') ? 'hi' : 'mr';
+        document.getElementById('current-lang-text').innerText = (currentLang === 'mr') ? 'Hindi' : 'मराठी';
+        renderQuestion();
+    }
+
+    function checkUser() {
+        let u = document.getElementById('u_id').value.trim();
+        if (u.length < 10) return alert("१० अंकी मोबाईल नंबर टाका.");
+        loggedId = u;
+        if (db[u]) { loggedName = db[u]; startQuiz(); } 
+        else { document.getElementById('step-1').style.display='none'; document.getElementById('step-2').style.display='block'; }
+    }
+
+    function startQuiz() {
+        if (!loggedName) loggedName = document.getElementById('new_name').value.trim();
+        if (!loggedName) return alert("नाव टाका!");
+        document.getElementById('login-box').style.display = 'none';
+        document.getElementById('test-ui').style.display = 'block';
+        document.getElementById('timer-bar').style.display = 'flex';
+        initPalette(); renderQuestion(); startTimer();
+    }
+
+    function startTimer() {
+        timer = setInterval(() => {
+            let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById('timer-clock').innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if (timeLeft <= 0) finishQuiz();
+            timeLeft--;
+        }, 1000);
+    }
+
+    function initPalette() {
+        const palette = document.getElementById('palette'); palette.innerHTML = "";
+        quizData.forEach((_, i) => {
+            let dot = document.createElement('div');
+            dot.className = `dot`; dot.id = `dot-${i}`; dot.innerText = i + 1;
+            dot.onclick = () => jumpTo(i);
+            palette.appendChild(dot);
+        });
+        updatePalette();
+    }
+
+    function renderQuestion() {
+        const container = document.getElementById('questions-container');
+        const item = quizData[currentIdx][currentLang];
+        container.innerHTML = `<p class="q-text">${item.q}</p><div class="options">${item.a.map((opt, oi) => `<label><input type="radio" name="opt${currentIdx}" ${userAns[currentIdx] === oi ? 'checked' : ''} onchange="saveAnswer(${oi})"> ${opt}</label>`).join('')}</div>`;
+    }
+
+    function saveAnswer(oi) { userAns[currentIdx] = oi; isReviewed[currentIdx] = false; updatePalette(); }
+    function markReview() { isReviewed[currentIdx] = true; updatePalette(); changeQuestion(1); }
+    function clearResponse() { userAns[currentIdx] = null; isReviewed[currentIdx] = false; renderQuestion(); updatePalette(); }
+    function jumpTo(n) { currentIdx = n; renderQuestion(); updatePalette(); }
+    function changeQuestion(s) { let n = currentIdx + s; if (n >= 0 && n < quizData.length) jumpTo(n); }
+
+    function updatePalette() {
+        quizData.forEach((_, i) => {
+            let dot = document.getElementById(`dot-${i}`);
+            dot.classList.remove('current', 'answered', 'review');
+            if (i === currentIdx) dot.classList.add('current');
+            if (userAns[i] !== null) dot.classList.add('answered');
+            if (isReviewed[i]) dot.classList.add('review');
+        });
+    }
+
+    function finishQuiz() {
+        if(!confirm("सबमिट करायचे का?")) return;
+        clearInterval(timer);
+        document.getElementById('test-ui').style.display = 'none';
+        document.getElementById('timer-bar').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+    }
+
+    function sendWhatsApp() {
+        let correct = 0; quizData.forEach((it, i) => { if (userAns[i] === it.c) correct++; });
+        let score = `${correct} / ${quizData.length}`;
+        let msg = `🚩 *राजमुद्रा निकाल* 🚩%0Aविद्यार्थी: ${loggedName}%0Aमोबाईल: ${loggedId}%0Aगुण: ${score}`;
+        window.open(`https://wa.me/917709156031?text=${msg}`);
+        document.getElementById('confirm-box').style.display = 'block';
+    }
+
+    function unlockResult() {
+        let correct = 0; quizData.forEach((it, i) => { if (userAns[i] === it.c) correct++; });
+        document.getElementById('final-score').innerText = `${correct} / ${quizData.length}`;
+        document.getElementById('unlocked-data').style.display = 'block';
+        document.getElementById('confirm-box').style.display = 'none';
+    }
+
+    function showReview() {
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('review-screen').style.display = 'block';
+        const list = document.getElementById('review-list');
+        quizData.forEach((it, i) => {
+            const data = it[currentLang];
+            list.innerHTML += `<p><b>${data.q}</b><br>उत्तर: ${userAns[i]!==null?data.a[userAns[i]]:'--'} | बरोबर: ${data.a[it.c]}</p><hr>`;
+        });
+    }
+</script>
+</body>
+</html>
